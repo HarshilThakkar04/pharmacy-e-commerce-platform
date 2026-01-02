@@ -1,0 +1,340 @@
+{% extends 'pharmacy_site/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="product-detail-page">
+    <div class="container">
+        <div class="product-detail-container">
+            <div class="product-images">
+                <div class="main-image">
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                </div>
+            </div>
+            
+            <div class="product-info">
+                <div class="product-header">
+                    <div class="brand">{{ product.brand }}</div>
+                    <h1>{{ product.name }}</h1>
+                    <div class="product-meta">
+                        <div class="sku">SKU: {{ product.sku }}</div>
+                        {% if product.prescription_required %}
+                        <div class="prescription-badge">Prescription Required</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="product-price">
+                    <div class="current-price">₹{{ product.price }}</div>
+                    {% if product.original_price > product.price %}
+                    <div class="original-price">₹{{ product.original_price }}</div>
+                    <div class="discount-badge">{{ product.get_discount_percentage }}% OFF</div>
+                    {% endif %}
+                </div>
+
+                <div class="product-description">
+                    <h3>Description</h3>
+                    <p>{{ product.description }}</p>
+                </div>
+
+                <div class="product-details">
+                    <h3>Product Details</h3>
+                    <ul>
+                        <li><strong>Pack Size:</strong> {{ product.pack_size }}</li>
+                        <li><strong>Category:</strong> {{ product.category }}</li>
+                        <li><strong>Stock:</strong> {{ product.stock }} units available</li>
+                    </ul>
+                </div>
+
+                <div class="product-actions">
+                    <div class="quantity-selector">
+                        <button class="quantity-btn minus">-</button>
+                        <input type="number" value="1" min="1" max="{{ product.stock }}">
+                        <button class="quantity-btn plus">+</button>
+                    </div>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                    <button class="wishlist-btn"><i class="far fa-heart"></i> Add to Wishlist</button>
+                </div>
+
+                {% if product.prescription_required %}
+                <div class="prescription-notice">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <p>This product requires a valid prescription. Please upload your prescription before ordering.</p>
+                    <button class="upload-prescription-btn">Upload Prescription</button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Related Products Section -->
+        <div class="related-products">
+            <h2>Related Products</h2>
+            <div class="product-grid">
+                {% for related_product in related_products %}
+                <div class="product-card" data-product-id="{{ related_product.id }}">
+                    {% if related_product.get_discount_percentage > 0 %}
+                    <div class="product-badge">{{ related_product.get_discount_percentage }}% OFF</div>
+                    {% endif %}
+                    <div class="wishlist-icon"><i class="far fa-heart"></i></div>
+                    <div class="product-img">
+                        <img src="{{ related_product.image.url }}" alt="{{ related_product.name }}">
+                    </div>
+                    <div class="product-details">
+                        <div class="brand">{{ related_product.brand }}</div>
+                        <h3>{{ related_product.name }}</h3>
+                        <div class="pack-size">{{ related_product.pack_size }}</div>
+                        <div class="price">
+                            <span class="current-price">₹{{ related_product.price }}</span>
+                            {% if related_product.original_price > related_product.price %}
+                            <span class="original-price">₹{{ related_product.original_price }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="product-actions">
+                            <button class="add-to-cart-btn">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.product-detail-page {
+    padding: 40px 0;
+}
+
+.product-detail-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-bottom: 60px;
+}
+
+.product-images {
+    position: relative;
+}
+
+.main-image {
+    background: #f8f9fa;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.main-image img {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+}
+
+.product-info {
+    padding: 20px;
+}
+
+.product-header {
+    margin-bottom: 20px;
+}
+
+.product-header .brand {
+    color: #666;
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+}
+
+.product-header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+}
+
+.product-meta {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.sku {
+    color: #666;
+}
+
+.prescription-badge {
+    background: #ff6b6b;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 0.9rem;
+}
+
+.product-price {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.current-price {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #4a90e2;
+}
+
+.original-price {
+    text-decoration: line-through;
+    color: #666;
+}
+
+.discount-badge {
+    background: #4a90e2;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 4px;
+}
+
+.product-description, .product-details {
+    margin-bottom: 30px;
+}
+
+.product-description h3, .product-details h3 {
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+}
+
+.product-details ul {
+    list-style: none;
+    padding: 0;
+}
+
+.product-details li {
+    margin-bottom: 10px;
+}
+
+.product-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.quantity-selector {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.quantity-btn {
+    width: 40px;
+    height: 40px;
+    border: 1px solid #ddd;
+    background: white;
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+.quantity-selector input {
+    width: 60px;
+    height: 40px;
+    text-align: center;
+    border: 1px solid #ddd;
+}
+
+.add-to-cart-btn {
+    padding: 15px 30px;
+    background: #4a90e2;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+.wishlist-btn {
+    padding: 15px 30px;
+    background: white;
+    color: #4a90e2;
+    border: 1px solid #4a90e2;
+    border-radius: 5px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.prescription-notice {
+    background: #fff3cd;
+    padding: 15px;
+    border-radius: 5px;
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.prescription-notice i {
+    color: #856404;
+}
+
+.upload-prescription-btn {
+    padding: 10px 20px;
+    background: #856404;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    align-self: flex-start;
+}
+
+.related-products {
+    margin-top: 60px;
+}
+
+.related-products h2 {
+    font-size: 2rem;
+    margin-bottom: 30px;
+}
+
+@media (max-width: 768px) {
+    .product-detail-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .product-header h1 {
+        font-size: 2rem;
+    }
+    
+    .current-price {
+        font-size: 1.5rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const quantityInput = document.querySelector('.quantity-selector input');
+    const minusBtn = document.querySelector('.quantity-btn.minus');
+    const plusBtn = document.querySelector('.quantity-btn.plus');
+    const maxStock = parseInt(quantityInput.max);
+    
+    minusBtn.addEventListener('click', () => {
+        let value = parseInt(quantityInput.value);
+        if (value > 1) {
+            quantityInput.value = value - 1;
+        }
+    });
+    
+    plusBtn.addEventListener('click', () => {
+        let value = parseInt(quantityInput.value);
+        if (value < maxStock) {
+            quantityInput.value = value + 1;
+        }
+    });
+    
+    quantityInput.addEventListener('change', () => {
+        let value = parseInt(quantityInput.value);
+        if (value < 1) quantityInput.value = 1;
+        if (value > maxStock) quantityInput.value = maxStock;
+    });
+});
+</script>
+{% endblock %} 

@@ -1,0 +1,224 @@
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout</title>
+    <link rel="stylesheet" href="{% static 'css/checkout.css' %}">
+</head>
+<body>
+<div class="container">
+    <div class="back-navigation">
+        <a href="javascript:history.back()" class="back-button">&larr; Back</a>
+    </div>
+    
+    <div class="checkout-header">
+        <h2>Complete Your Order</h2>
+        <p>Please provide your information to complete your purchase</p>
+    </div>
+    
+    <div class="checkout-wrapper">
+        <div class="checkout-form-container">
+            <div class="checkout-card">
+                <div class="card-header">
+                    <h4>Checkout Information</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Update form action to use proper URL pattern -->
+                    <form method="post" action="{% url 'select_payment_method' %}" id="checkout-form">
+                        {% csrf_token %}
+                        
+                        <div class="form-section">
+                            <h5>Contact Information</h5>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="email">Email Address</label>
+                                    <input type="email" id="email" name="email" value="" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="phone">Phone Number</label>
+                                    <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-section">
+                            <h5>Shipping Address</h5>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="first_name">First Name</label>
+                                    <input type="text" id="first_name" name="first_name" value="" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="last_name">Last Name</label>
+                                    <input type="text" id="last_name" name="last_name" value="" required>
+                                </div>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="shipping_address">Address</label>
+                                <input type="text" id="shipping_address" name="shipping_address" placeholder="1234 Main St" required>
+                            </div>
+                            <div class="form-row three-col">
+                                <div class="form-group">
+                                    <label for="city">City</label>
+                                    <input type="text" id="city" name="city" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="state">State</label>
+                                    <input type="text" id="state" name="state" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="zip">Postal/ZIP Code</label>
+                                    <input type="text" id="zip" name="zip" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-section">
+                            <h5>Billing Address</h5>
+                            <div class="checkbox-wrapper">
+                                <input class="custom-checkbox" type="checkbox" id="same_address" name="same_address" onchange="toggleBillingAddress()">
+                                <label for="same_address">Same as shipping address</label>
+                            </div>
+                            <div id="billing_address_container">
+                                <div class="form-group full-width">
+                                    <label for="billing_address">Address</label>
+                                    <input type="text" id="billing_address" name="billing_address" placeholder="1234 Main St" required>
+                                </div>
+                                <div class="form-row three-col">
+                                    <div class="form-group">
+                                        <label for="billing_city">City</label>
+                                        <input type="text" id="billing_city" name="billing_city" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="billing_state">State</label>
+                                        <input type="text" id="billing_state" name="billing_state" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="billing_zip">Postal/ZIP Code</label>
+                                        <input type="text" id="billing_zip" name="billing_zip" required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">Continue to Payment</button>
+                        </div>
+                        
+                        <!-- Hidden fields will be added here by JavaScript -->
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="order-summary-container">
+            <div class="order-summary-card">
+                <div class="card-header">
+                    <h4>Order Summary</h4>
+                </div>
+                <div class="card-body">
+                    <!-- This content will be dynamically replaced by JavaScript -->
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span>₹0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Shipping</span>
+                        <span>₹0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Tax (5%)</span>
+                        <span>₹0.00</span>
+                    </div>
+                    <div class="summary-divider"></div>
+                    <div class="summary-row total">
+                        <strong>Total</strong>
+                        <strong>₹0.00</strong>
+                    </div>
+                    
+                    <div class="cart-items-container">
+                        <h5>Items in Cart</h5>
+                        <ul class="cart-items-list">
+                            <li class="cart-item">Loading cart items...</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleBillingAddress() {
+        var sameAddressCheckbox = document.getElementById('same_address');
+        var billingAddressContainer = document.getElementById('billing_address_container');
+        
+        if (sameAddressCheckbox.checked) {
+            billingAddressContainer.style.display = 'none';
+            
+            // Copy shipping address values to billing address fields
+            document.getElementById('billing_address').value = document.getElementById('shipping_address').value;
+            document.getElementById('billing_city').value = document.getElementById('city').value;
+            document.getElementById('billing_state').value = document.getElementById('state').value;
+            document.getElementById('billing_zip').value = document.getElementById('zip').value;
+        } else {
+            billingAddressContainer.style.display = 'block';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Get the checkout summary from sessionStorage
+        const checkoutSummary = JSON.parse(sessionStorage.getItem('checkoutSummary'));
+        
+        if (checkoutSummary) {
+            // Update the order summary section
+            document.querySelector('.order-summary-card .card-body').innerHTML = `
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span>₹${checkoutSummary.subtotal}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Shipping</span>
+                    <span>₹${checkoutSummary.shipping}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Tax (5%)</span>
+                    <span>₹${checkoutSummary.tax}</span>
+                </div>
+                <div class="summary-divider"></div>
+                <div class="summary-row total">
+                    <strong>Total</strong>
+                    <strong>₹${checkoutSummary.total}</strong>
+                </div>
+                
+                <div class="cart-items-container">
+                    <h5>Items in Cart</h5>
+                    <ul class="cart-items-list">
+                        ${checkoutSummary.items.map(item => `
+                            <li class="cart-item">
+                                <div class="item-details">
+                                    <h6>${item.name}</h6>
+                                    <span class="item-quantity">Quantity: ${item.quantity}</span>
+                                </div>
+                                <span class="item-price">₹${(item.price * item.quantity).toFixed(2)}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `;
+            
+            // Add hidden input fields to the form to pass values to the server
+            const form = document.querySelector('form');
+            const hiddenFields = `
+                <input type="hidden" name="cart_subtotal" value="${checkoutSummary.subtotal}">
+                <input type="hidden" name="cart_shipping" value="${checkoutSummary.shipping}">
+                <input type="hidden" name="cart_tax" value="${checkoutSummary.tax}">
+                <input type="hidden" name="cart_total" value="${checkoutSummary.total}">
+            `;
+            form.insertAdjacentHTML('beforeend', hiddenFields);
+        }
+    });
+</script>
+</body>
+</html>

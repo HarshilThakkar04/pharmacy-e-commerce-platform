@@ -1,0 +1,135 @@
+{% extends 'pharmacy_site/base.html' %}
+{% load static %}
+
+{% block title %}Payment Successful{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-lg-6 mx-auto text-center">
+            <div class="card">
+                <div class="card-body">
+                    <div class="mb-4">
+                        <span class="display-1 text-success">
+                            <i class="fas fa-check-circle"></i>
+                        </span>
+                    </div>
+                    
+                    <h1 class="card-title mb-3">Payment Successful!</h1>
+                    
+                    <p class="card-text text-muted mb-4">Your payment has been processed successfully. Thank you for your purchase!</p>
+                    
+                    {% if transaction %}
+                    <div class="card bg-light mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title">Order Details</h5>
+                            <div class="table-responsive">
+                                <table class="table table-borderless mb-0">
+                                    <tr>
+                                        <td class="text-start"><strong>Order Number:</strong></td>
+                                        <td class="text-end">{{ transaction.order.order_number }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-start"><strong>Transaction ID:</strong></td>
+                                        <td class="text-end">{{ transaction.transaction_id }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-start"><strong>Amount:</strong></td>
+                                        <td class="text-end">₹{{ transaction.amount }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-start"><strong>Payment Method:</strong></td>
+                                        <td class="text-end">{{ transaction.payment_method.name }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-start"><strong>Date:</strong></td>
+                                        <td class="text-end">{{ transaction.created_at|date:"F d, Y H:i" }}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="alert alert-success" role="alert">
+                        <h5 class="alert-heading">What happens next?</h5>
+                        <p class="mb-0">We have sent you a confirmation email with all the details. Your order is being processed and will be shipped soon.</p>
+                    </div>
+                    
+                    <div class="d-grid gap-3 mt-4">
+                        <a href="{% url 'product_list' %}" class="btn btn-primary">Continue Shopping</a>
+                        <a href="{% url 'order_detail' transaction.order.id %}" class="btn btn-outline-secondary">View Order Details</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Confetti effect for success page
+    document.addEventListener('DOMContentLoaded', function() {
+        // Simple confetti effect (this is simplified - you might want to use a library for better effects)
+        const confettiContainer = document.createElement('div');
+        confettiContainer.style.position = 'fixed';
+        confettiContainer.style.top = '0';
+        confettiContainer.style.left = '0';
+        confettiContainer.style.width = '100%';
+        confettiContainer.style.height = '100%';
+        confettiContainer.style.pointerEvents = 'none';
+        confettiContainer.style.zIndex = '9999';
+        document.body.appendChild(confettiContainer);
+        
+        const colors = ['#f44336', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4caf50', '#8bc34a', '#cddc39', '#ffeb3b', '#ffc107', '#ff9800', '#ff5722'];
+        
+        // Create confetti pieces
+        function createConfetti() {
+            const confetti = document.createElement('div');
+            const size = Math.random() * 10 + 5;
+            const colorIndex = Math.floor(Math.random() * colors.length);
+            
+            confetti.style.width = `${size}px`;
+            confetti.style.height = `${size}px`;
+            confetti.style.backgroundColor = colors[colorIndex];
+            confetti.style.position = 'absolute';
+            confetti.style.borderRadius = '50%';
+            confetti.style.left = `${Math.random() * 100}%`;
+            confetti.style.top = '-10px';
+            confetti.style.opacity = '0.7';
+            
+            confettiContainer.appendChild(confetti);
+            
+            // Animate confetti
+            const animationDuration = Math.random() * 3 + 2;
+            const horizontalMovement = Math.random() * 15 - 7.5;
+            
+            confetti.animate([
+                { transform: `translateY(0) translateX(0) rotate(0deg)`, opacity: 0.7 },
+                { transform: `translateY(${window.innerHeight}px) translateX(${horizontalMovement}vw) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+            ], {
+                duration: animationDuration * 1000,
+                easing: 'ease-out'
+            }).onfinish = () => {
+                confetti.remove();
+            };
+        }
+        
+        // Create confetti at intervals
+        for (let i = 0; i < 100; i++) {
+            setTimeout(createConfetti, i * 50);
+        }
+        
+        // Add more confetti every second for 5 seconds
+        let confettiInterval = setInterval(() => {
+            for (let i = 0; i < 10; i++) {
+                setTimeout(createConfetti, i * 100);
+            }
+        }, 1000);
+        
+        // Stop creating confetti after 5 seconds
+        setTimeout(() => {
+            clearInterval(confettiInterval);
+        }, 5000);
+    });
+</script>
+{% endblock %}

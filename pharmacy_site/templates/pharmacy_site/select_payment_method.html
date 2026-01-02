@@ -1,0 +1,217 @@
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Payment Method</title>
+    <link rel="stylesheet" href="{% static 'css/paymentpg.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+<div class="container my-5">
+    <div class="back-navigation">
+        <a href="{% url 'checkout' %}" class="back-button">&larr; Back</a>
+    </div>
+    
+    <div class="checkout-header">
+        <h2>Select Payment Method</h2>
+        <p>Choose how you would like to pay for your order</p>
+    </div>
+    
+    <div class="checkout-wrapper">
+        <div class="payment-methods-container">
+            <div class="checkout-card">
+                <div class="card-header">
+                    <h4>Available Payment Methods</h4>
+                </div>
+                <div class="card-body">
+                    <div class="order-info">
+                        <div class="order-number">Order #{{ order.order_number }}</div>
+                        <div class="order-total" id="dynamic-order-total">Total Amount: <strong>₹{{ order.total_amount }}</strong></div>
+                    </div>
+                    
+                    <div class="payment-options">
+                        {% for method in payment_methods %}
+                        <div class="payment-option">
+                            <div class="payment-option-header">
+                                {% if method.image %}
+                                <img src="{{ method.image.url }}" alt="{{ method.name }}" class="payment-icon">
+                                {% endif %}
+                                <h5>{{ method.name }}</h5>
+                            </div>
+                            
+                            <p class="payment-description">{{ method.description }}</p>
+                            
+                            <div class="payment-type-info">
+                                {% if method.payment_type == 'card' %}
+                                <span class="type-indicator">
+                                    <i class="far fa-credit-card"></i> 
+                                    Credit/Debit Cards Accepted
+                                </span>
+                                {% elif method.payment_type == 'upi' %}
+                                <span class="type-indicator">
+                                    <i class="fas fa-mobile-alt"></i>
+                                    UPI Payment
+                                </span>
+                                {% elif method.payment_type == 'bank_transfer' %}
+                                <span class="type-indicator">
+                                    <i class="fas fa-university"></i>
+                                    Bank Transfer
+                                </span>
+                                {% elif method.payment_type == 'wallet' %}
+                                <span class="type-indicator">
+                                    <i class="fas fa-wallet"></i>
+                                    Digital Wallet
+                                </span>
+                                {% elif method.payment_type == 'qr' %}
+                                <span class="type-indicator">
+                                    <i class="fas fa-qrcode"></i>
+                                    QR Code Payment
+                                </span>
+                                {% elif method.payment_type == 'cod' %}
+                                <span class="type-indicator">
+                                    <i class="fas fa-hand-holding-usd"></i>
+                                    Cash on Delivery
+                                </span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="payment-action">
+                                <a href="{% url 'process_payment' method.id %}" class="btn-primary payment-link">
+                                    Pay with {{ method.name }}
+                                </a>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="no-payment-methods">
+                            <div class="alert-warning">
+                                No payment methods available. Please contact administrator.
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="order-summary-container">
+            <div class="order-summary-card">
+                <div class="card-header">
+                    <h4>Order Summary</h4>
+                </div>
+                <div class="card-body" id="order-summary-content">
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span>₹{{ order.subtotal }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Shipping</span>
+                        <span>₹{{ order.shipping }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Tax (5%)</span>
+                        <span>₹{{ order.tax }}</span>
+                    </div>
+                    <div class="summary-divider"></div>
+                    <div class="summary-row total">
+                        <strong>Total</strong>
+                        <strong>₹{{ order.total_amount }}</strong>
+                    </div>
+                    
+                    <div class="cart-items-container">
+                        <h5>Items in Cart</h5>
+                        <ul class="cart-items-list">
+                            {% for item in order.items.all %}
+                            <li class="cart-item">
+                                <div class="item-details">
+                                    <h6>{{ item.product.name }}</h6>
+                                    <span class="item-quantity">Quantity: {{ item.quantity }}</span>
+                                </div>
+                                <span class="item-price">₹{{ item.total_price }}</span>
+                            </li>
+                            {% empty %}
+                            <li class="cart-item">No items in cart</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Get the checkout summary from sessionStorage
+        const checkoutSummary = JSON.parse(sessionStorage.getItem('checkoutSummary'));
+        
+        if (checkoutSummary) {
+            // Check if server-side data is available by looking for non-empty items
+            const hasServerData = document.querySelectorAll('.cart-items-list li.cart-item').length > 0 && 
+                                !document.querySelector('.cart-items-list li.cart-item').textContent.includes('No items in cart');
+            
+            if (!hasServerData) {
+                // Update the order summary section if server-side data is not available
+                document.getElementById('order-summary-content').innerHTML = `
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span>₹${checkoutSummary.subtotal}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Shipping</span>
+                        <span>₹${checkoutSummary.shipping}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Tax (5%)</span>
+                        <span>₹${checkoutSummary.tax}</span>
+                    </div>
+                    <div class="summary-divider"></div>
+                    <div class="summary-row total">
+                        <strong>Total</strong>
+                        <strong>₹${checkoutSummary.total}</strong>
+                    </div>
+                    
+                    <div class="cart-items-container">
+                        <h5>Items in Cart</h5>
+                        <ul class="cart-items-list">
+                            ${checkoutSummary.items.map(item => `
+                                <li class="cart-item">
+                                    <div class="item-details">
+                                        <h6>${item.name}</h6>
+                                        <span class="item-quantity">Quantity: ${item.quantity}</span>
+                                    </div>
+                                    <span class="item-price">₹${(item.price * item.quantity).toFixed(2)}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                `;
+                
+                // Update the dynamic order total at the top as well
+                document.getElementById('dynamic-order-total').innerHTML = `Total Amount: <strong>₹${checkoutSummary.total}</strong>`;
+                
+                // Add the data to payment links if needed
+                const paymentLinks = document.querySelectorAll('.payment-link');
+                paymentLinks.forEach(link => {
+                    // Update href to include total amount if needed
+                    const currentHref = link.getAttribute('href');
+                    if (currentHref && !currentHref.includes('amount=')) {
+                        link.setAttribute('href', `${currentHref}?amount=${checkoutSummary.total}`);
+                    }
+                });
+            } else {
+                // If server data exists, make sure the amounts match what's in sessionStorage
+                const displayedTotal = document.querySelector('.summary-row.total strong:last-child').textContent.trim();
+                const sessionTotal = `₹${checkoutSummary.total}`;
+                
+                if (displayedTotal !== sessionTotal) {
+                    // Update just the total if it doesn't match
+                    document.querySelector('.summary-row.total strong:last-child').textContent = sessionTotal;
+                    document.getElementById('dynamic-order-total').innerHTML = `Total Amount: <strong>${sessionTotal}</strong>`;
+                }
+            }
+        }
+    });
+</script>
+</body>
+</html>

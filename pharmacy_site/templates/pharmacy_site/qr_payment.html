@@ -1,0 +1,212 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Payment</title>
+    <link rel="stylesheet" href="{% static 'css/qr.css' %}">
+</head>
+<body>
+<div class="container">
+    <div class="back-navigation">
+        <a href="javascript:history.back()" class="back-button">&larr; Back</a>
+    </div>
+    
+    <div class="checkout-header">
+        <h2>QR Code Payment</h2>
+        <p>Complete your payment by scanning the QR code</p>
+    </div>
+    
+    <div class="payment-wrapper">
+        <div class="payment-details-container">
+            <div class="payment-card">
+                <div class="card-header">
+                    <h4>Payment Details</h4>
+                </div>
+                <div class="card-body">
+                    <div class="transaction-info">
+                        <div class="info-row">
+                            <span>Order #:</span>
+                            <span id="order-number">{{ transaction.order.order_number }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span>Transaction ID:</span>
+                            <span id="transaction-id">{{ transaction.transaction_id }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="qr-container">
+                        <div class="qr-code-card">
+                            <h5>Scan QR Code</h5>
+                            <div class="qr-code-image">
+                                {% if qr_code %}
+                                <img src="{{ qr_code.url }}" alt="Payment QR Code" id="qr-image">
+                                {% else %}
+                                <div class="qr-placeholder">QR Code not available</div>
+                                {% endif %}
+                            </div>
+                            <p class="payment-method">{{ transaction.payment_method.name }}</p>
+                            <p class="scan-instruction">Scan with your UPI app or payment app</p>
+                        </div>
+                        
+                        <div class="payment-instructions">
+                            <h5>Instructions:</h5>
+                            <ol>
+                                <li>Open your UPI app (Google Pay, PhonePe, Paytm, etc.)</li>
+                                <li>Scan the QR code above</li>
+                                <li>Enter amount</li>
+                                <li>Complete payment in your app</li>
+                            </ol>
+                            
+                        </div>
+                        
+                        <div class="countdown-timer" id="countdown">
+                            <p>This payment session will expire in <span id="timer">15:00</span></p>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" id="progress-bar"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="verify-payment">
+                            <p>Already completed payment?</p>
+                            <form method="post" action="{% url 'verify_payment' %}" id="verification-form">
+                                {% csrf_token %}
+                                <div class="form-group">
+                                    <label for="payment_reference">Enter UPI Reference ID / Transaction ID</label>
+                                    <input type="text" id="payment_reference" name="payment_reference" placeholder="e.g. UPI/123456789" required>
+                                </div>
+                                <button type="submit" class="btn-primary" id="verify-button">
+                                    Verify Payment
+                                </button>
+                            </form>
+                        </div>
+                        
+                        <div class="payment-actions">
+                            <a href="{% url 'select_payment_method' %}" class="btn-secondary">
+                                Choose Another Payment Method
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="order-summary-container">
+            <div class="order-summary-card">
+                <div class="card-header">
+                    <h4>Order Summary</h4>
+                </div>
+                <div class="card-body">
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span id="subtotal">₹0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Shipping</span>
+                        <span id="shipping">₹0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Tax (5%)</span>
+                        <span id="tax">₹0.00</span>
+                    </div>
+                    <div class="summary-divider"></div>
+                    <div class="summary-row total">
+                        <strong>Total</strong>
+                        <strong id="total">₹{{ transaction.amount }}</strong>
+                    </div>
+                    
+                    <div class="cart-items-container">
+                        <h5>Items in Cart</h5>
+                        <ul class="cart-items-list" id="cart-items">
+                            <!-- Cart items will be loaded here -->
+                            <li class="cart-item">Loading cart items...</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Countdown timer
+        let timeLeft = 15 * 60; // 15 minutes in seconds
+        const timerEl = document.getElementById('timer');
+        const progressBar = document.getElementById('progress-bar');
+        const initialTime = timeLeft;
+        
+        const countdownTimer = setInterval(function() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            
+            timerEl.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            const percentLeft = (timeLeft / initialTime) * 100;
+            progressBar.style.width = `${percentLeft}%`;
+            
+            if (timeLeft <= 0) {
+                clearInterval(countdownTimer);
+                timerEl.textContent = '00:00';
+                document.getElementById('countdown').innerHTML += '<div class="timer-expired">Payment session expired. Please <a href="{% url "select_payment_method" %}">restart</a> the payment process.</div>';
+            }
+            
+            timeLeft--;
+        }, 1000);
+        
+        // Form verification
+        document.getElementById('verification-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const button = document.getElementById('verify-button');
+            button.disabled = true;
+            button.innerHTML = '<span class="spinner"></span> Verifying...';
+            
+            // Simulate API call to verify payment
+            setTimeout(function() {
+                const referenceId = document.getElementById('payment_reference').value;
+                
+                if (referenceId && referenceId.length > 5) {
+                    // For demo purposes, redirect to success page
+                    window.location.href = '{% url "payment_success" %}';
+                } else {
+                    alert('Invalid reference ID. Please enter a valid UPI reference ID.');
+                    button.disabled = false;
+                    button.innerHTML = 'Verify Payment';
+                }
+            }, 2000);
+        });
+        
+        // Get checkout summary from sessionStorage
+        try {
+            const checkoutSummary = JSON.parse(sessionStorage.getItem('checkoutSummary'));
+            
+            if (checkoutSummary) {
+                // Update order summary
+                document.getElementById('subtotal').textContent = `₹${checkoutSummary.subtotal}`;
+                document.getElementById('shipping').textContent = `₹${checkoutSummary.shipping}`;
+                document.getElementById('tax').textContent = `₹${checkoutSummary.tax}`;
+                document.getElementById('total').textContent = `₹${checkoutSummary.total}`;
+                
+                // Update cart items
+                const cartItemsList = document.getElementById('cart-items');
+                if (checkoutSummary.items && checkoutSummary.items.length > 0) {
+                    cartItemsList.innerHTML = checkoutSummary.items.map(item => `
+                        <li class="cart-item">
+                            <div class="item-details">
+                                <h6>${item.name}</h6>
+                                <span class="item-quantity">Quantity: ${item.quantity}</span>
+                            </div>
+                            <span class="item-price">₹${(item.price * item.quantity).toFixed(2)}</span>
+                        </li>
+                    `).join('');
+                }
+            }
+        } catch (error) {
+            console.error('Error loading checkout summary:', error);
+        }
+    });
+</script>
+</body>
+</html>

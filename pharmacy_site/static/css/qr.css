@@ -1,0 +1,428 @@
+/* Variables from provided color code */
+:root {
+    --primary-color: #6c63ff;
+    --secondary-color: #f5f5f5;
+    --border-color: #e0e0e0;
+    --text-color: #333333;
+    --light-text: #6e6e6e;
+    --success-color: #4caf50;
+    --warning-color: #ff9800;
+    --error-color: #f44336;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+/* Reset and Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--secondary-color);
+    color: var(--text-color);
+    line-height: 1.6;
+}
+
+/* Container */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* Back Navigation */
+.back-navigation {
+    margin-bottom: 20px;
+}
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.back-button:hover {
+    color: var(--text-color);
+}
+
+/* Checkout Header */
+.checkout-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.checkout-header h2 {
+    font-size: 32px;
+    color: var(--text-color);
+    margin-bottom: 10px;
+}
+
+.checkout-header p {
+    color: var(--light-text);
+    font-size: 16px;
+}
+
+/* Payment Wrapper */
+.payment-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+}
+
+.payment-details-container {
+    flex: 1 1 60%;
+    min-width: 300px;
+}
+
+.order-summary-container {
+    flex: 1 1 30%;
+    min-width: 300px;
+}
+
+/* Cards */
+.payment-card, .order-summary-card {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.card-header {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 15px 20px;
+}
+
+.card-header h4 {
+    font-weight: 600;
+    font-size: 18px;
+    margin: 0;
+}
+
+.card-body {
+    padding: 20px;
+}
+
+/* Transaction Info */
+.transaction-info {
+    background-color: #eef5ff;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.info-row:last-child {
+    margin-bottom: 0;
+}
+
+/* QR Container */
+.qr-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.qr-code-card {
+    text-align: center;
+    background-color: white;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    max-width: 350px;
+    width: 100%;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.qr-code-card h5 {
+    margin-bottom: 15px;
+    font-size: 18px;
+    color: var(--text-color);
+}
+
+.qr-code-image {
+    background-color: white;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 250px;
+}
+
+.qr-code-image img {
+    max-width: 100%;
+    height: auto;
+}
+
+.qr-placeholder {
+    color: var(--light-text);
+    font-style: italic;
+}
+
+.payment-method {
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.scan-instruction {
+    font-size: 14px;
+    color: var(--light-text);
+}
+
+/* Payment Instructions */
+.payment-instructions {
+    width: 100%;
+    margin-bottom: 25px;
+}
+
+.payment-instructions h5 {
+    margin-bottom: 15px;
+    font-size: 18px;
+}
+
+.payment-instructions ol {
+    padding-left: 20px;
+    margin-bottom: 15px;
+}
+
+.payment-instructions ol li {
+    margin-bottom: 8px;
+}
+
+.important-note {
+    color: var(--error-color);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* Countdown Timer */
+.countdown-timer {
+    width: 100%;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.countdown-timer p {
+    margin-bottom: 10px;
+    color: var(--light-text);
+}
+
+#timer {
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.progress-bar-container {
+    height: 8px;
+    background-color: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    background-color: var(--primary-color);
+    transition: width 1s linear;
+    width: 100%;
+}
+
+.timer-expired {
+    background-color: var(--warning-color);
+    color: white;
+    padding: 10px;
+    border-radius: 4px;
+    margin-top: 10px;
+}
+
+.timer-expired a {
+    color: white;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+/* Verify Payment */
+.verify-payment {
+    width: 100%;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.verify-payment p {
+    margin-bottom: 15px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+    text-align: left;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 14px;
+    color: var(--text-color);
+}
+
+.form-group input {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background-color: white;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(108, 99, 255, 0.2);
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    font-size: 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background-color 0.3s ease;
+}
+
+.btn-primary:hover {
+    background-color: #5a52d5;
+}
+
+.btn-primary:disabled {
+    background-color: #a19ddb;
+    cursor: not-allowed;
+}
+
+.btn-secondary {
+    background-color: transparent;
+    color: var(--primary-color);
+    border: 1px solid var(--primary-color);
+    padding: 10px 20px;
+    font-size: 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s ease;
+}
+
+.btn-secondary:hover {
+    background-color: rgba(108, 99, 255, 0.1);
+}
+
+.payment-actions {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+/* Spinner */
+.spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 0.8s linear infinite;
+    margin-right: 8px;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Order Summary */
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    color: var(--light-text);
+}
+
+.summary-row.total {
+    color: var(--text-color);
+    font-size: 18px;
+    padding: 12px 0 0;
+}
+
+.summary-divider {
+    height: 1px;
+    background-color: var(--border-color);
+    margin: 10px 0;
+}
+
+/* Cart Items */
+.cart-items-container {
+    margin-top: 20px;
+}
+
+.cart-items-container h5 {
+    margin-bottom: 10px;
+    font-size: 16px;
+}
+
+.cart-items-list {
+    list-style: none;
+    padding: 0;
+}
+
+.cart-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.cart-item:last-child {
+    border-bottom: none;
+}
+
+.item-details h6 {
+    margin: 0 0 5px;
+    font-size: 14px;
+}
+
+.item-quantity {
+    font-size: 12px;
+    color: var(--light-text);
+}
+
+.item-price {
+    font-weight: 500;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .payment-wrapper {
+        flex-direction: column;
+    }
+    
+    .order-summary-container {
+        order: -1;
+    }
+}

@@ -1,0 +1,156 @@
+<!-- filepath: h:\Cllg\Projects\Pharmacy Project\Pharmacy Project (6)\Pharmacy Project\myproject\pharmacy_site\templates\pharmacy_site\payment.html -->
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - MediCare Pharmacy</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f9f9f9;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 50px auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        .payment-options {
+            margin-top: 20px;
+        }
+
+        .payment-method {
+            margin-bottom: 30px;
+        }
+
+        .payment-method h2 {
+            font-size: 20px;
+            color: #1a2b4e;
+            margin-bottom: 10px;
+        }
+
+        .payment-method img {
+            display: block;
+            margin: 10px auto;
+            max-width: 200px;
+            height: auto;
+        }
+
+        .bank-details p {
+            margin: 5px 0;
+            font-size: 16px;
+            color: #555;
+        }
+
+        .payment-form {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .payment-form button {
+            background-color: #1a2b4e;
+            color: #fff;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .payment-form button:hover {
+            background-color: #2c3e50;
+        }
+
+        .cash-on-delivery {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .cash-on-delivery button {
+            background-color: #4caf50;
+            color: #fff;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .cash-on-delivery button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Choose Your Payment Method</h1>
+        <div class="payment-options">
+            <!-- QR Code Payment -->
+            <div class="payment-method">
+                <h2>Pay via QR Code</h2>
+                <img src="{{ payment_details.qr_code.url }}" alt="QR Code">
+            </div>
+
+            <!-- Bank Details -->
+            <div class="payment-method bank-details">
+                <h2>Bank Transfer</h2>
+                <p><strong>Account Name:</strong> {{ payment_details.account_name }}</p>
+                <p><strong>Account Number:</strong> {{ payment_details.account_number }}</p>
+                <p><strong>IFSC Code:</strong> {{ payment_details.ifsc_code }}</p>
+            </div>
+
+            <!-- UPI Payment -->
+            <div class="payment-method">
+                <h2>UPI Payment</h2>
+                <p>UPI ID: {{ payment_details.upi_id }}</p>
+            </div>
+
+            <!-- Net Banking -->
+            <div class="payment-method">
+                <h2>Net Banking</h2>
+                <p>Use your bank's net banking portal to transfer funds to the above account details.</p>
+            </div>
+
+            <!-- Credit/Debit Card -->
+            <div class="payment-method">
+                <h2>Credit/Debit Card</h2>
+                <p>Use your card to make a secure payment via our payment gateway.</p>
+            </div>
+
+            <!-- Cash on Delivery -->
+            <div class="cash-on-delivery">
+                <h2>Cash on Delivery</h2>
+                <p>Pay in cash when your order is delivered to your doorstep.</p>
+                <form method="POST" action="{% url 'payment_success' %}">
+                    {% csrf_token %}
+                    <button type="submit">Confirm Cash on Delivery</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Confirm Payment Button -->
+        <div class="payment-form">
+            <form method="POST" action="{% url 'payment_success' %}">
+                {% csrf_token %}
+                <button type="submit">Confirm Payment</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

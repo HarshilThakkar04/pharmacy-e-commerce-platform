@@ -1,0 +1,530 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Wishlist - MediCare Pharmacy</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Simplified Header -->
+    <header class="wishlist-header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>MediCare</h1>
+                    <p>Your Health Partner</p>
+                </div>
+                <div class="header-actions">
+                    <a href="{% url 'product_list' %}" class="shop-more-btn">
+                        <i class="fas fa-store"></i> Shop More
+                    </a>
+                    <a href="{% url 'cart' %}" class="cart-btn">
+                        <i class="fas fa-shopping-cart"></i> <span class="cart-count">0</span>
+                    </a>
+                    <a href="{% url 'account' %}" class="account-btn">
+                        <i class="fas fa-user"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="wishlist-main">
+        <div class="container">
+            <h1>My Wishlist</h1>
+            
+            <div class="wishlist-items" id="wishlistItems">
+                <!-- Items will be populated dynamically -->
+            </div>
+            
+            <div class="empty-wishlist" id="emptyWishlist" style="display: none;">
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <h2>Your wishlist is empty</h2>
+                    <p>Save items you love to your wishlist and review them anytime.</p>
+                    <div class="empty-actions">
+                        <a href="{% url 'product_list' %}" class="btn-shop">
+                            <i class="fas fa-shopping-bag"></i>
+                            Start Shopping
+                        </a>
+                        <a href="{% url 'cart' %}" class="btn-cart">
+                            <i class="fas fa-shopping-cart"></i>
+                            View Cart
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+    /* Simplified Header Styles */
+    .wishlist-header {
+        background: white;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        padding: 15px 0;
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .logo h1 {
+        margin: 0;
+        font-size: 24px;
+        color: #4a90e2;
+    }
+
+    .logo p {
+        margin: 0;
+        font-size: 14px;
+        color: #666;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+    }
+
+    .shop-more-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        background: #4a90e2;
+        color: white;
+        border-radius: 4px;
+        text-decoration: none;
+        transition: background 0.3s ease;
+    }
+
+    .shop-more-btn:hover {
+        background: #357abd;
+    }
+
+    .cart-btn, .account-btn {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        background: #f8f9fa;
+        border-radius: 50%;
+        color: #333;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .cart-btn:hover, .account-btn:hover {
+        background: #e9ecef;
+        transform: translateY(-2px);
+    }
+
+    .cart-count {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: #ff4444;
+        color: white;
+        font-size: 12px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Wishlist Container Styles */
+    .wishlist-container {
+        padding: 40px 0;
+    }
+
+    .wishlist-container h1 {
+        margin-bottom: 30px;
+        color: #333;
+    }
+
+    .wishlist-items {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        padding: 20px;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .wishlist-item {
+        display: flex;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        overflow: hidden;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .wishlist-item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+
+    .item-image {
+        width: 200px;
+        height: 200px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-right: 1px solid #eee;
+        flex-shrink: 0;
+    }
+
+    .item-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        transition: transform 0.3s ease;
+    }
+
+    .wishlist-item:hover .item-image img {
+        transform: scale(1.05);
+    }
+
+    .item-details {
+        padding: 20px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .item-details h3 {
+        margin: 0 0 10px 0;
+        font-size: 18px;
+        color: #333;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .brand {
+        color: #666;
+        font-size: 14px;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .brand:before {
+        content: '';
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        background: #4a90e2;
+        border-radius: 50%;
+    }
+
+    .price {
+        font-size: 22px;
+        font-weight: bold;
+        color: #4a90e2;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .price:before {
+        content: '₹';
+        font-size: 16px;
+        color: #666;
+    }
+
+    .item-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: auto;
+    }
+
+    .add-to-cart-btn {
+        padding: 12px 20px;
+        background: #4a90e2;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-weight: 500;
+        flex: 1;
+    }
+
+    .add-to-cart-btn:hover {
+        background: #357abd;
+        transform: translateY(-2px);
+    }
+
+    .remove-btn {
+        padding: 12px;
+        background: #f8f9fa;
+        color: #666;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .remove-btn:hover {
+        background: #ff4444;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 768px) {
+        .wishlist-item {
+            flex-direction: column;
+        }
+        
+        .item-image {
+            width: 100%;
+            height: 200px;
+            border-right: none;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .item-details {
+            padding: 15px;
+        }
+        
+        .item-actions {
+            margin-top: 15px;
+        }
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+    }
+
+    .empty-state i {
+        font-size: 48px;
+        color: #ddd;
+        margin-bottom: 20px;
+    }
+
+    .empty-state h2 {
+        color: #333;
+        margin-bottom: 10px;
+    }
+
+    .empty-state p {
+        color: #666;
+        margin-bottom: 20px;
+    }
+
+    .btn-primary {
+        display: inline-block;
+        padding: 12px 24px;
+        background: #4a90e2;
+        color: white;
+        text-decoration: none;
+        border-radius: 4px;
+        transition: background 0.3s ease;
+    }
+
+    .btn-primary:hover {
+        background: #357abd;
+    }
+
+    /* Notification Styles */
+    .notification {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: #4a90e2;
+        color: white;
+        padding: 12px 24px;
+        border-radius: 4px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    .wishlist-main {
+        background: #fff;
+    }
+
+    .wishlist-main.has-items {
+        height: calc(100vh - 120px);
+        overflow-y: auto;
+        padding-right: 20px;
+    }
+
+    .empty-wishlist {
+        height: calc(100vh - 200px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+    }
+
+    .empty-state {
+        max-width: 500px;
+        margin: 0 auto;
+        padding: 40px;
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        text-align: center;
+    }
+    </style>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const wishlistItems = JSON.parse(localStorage.getItem('wishlistItems')) || [];
+        const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+        const wishlistContainer = document.getElementById('wishlistItems');
+        const emptyWishlist = document.getElementById('emptyWishlist');
+        const cartCount = document.querySelector('.cart-count');
+        const wishlistMain = document.querySelector('.wishlist-main');
+
+        function updateWishlistDisplay() {
+            const wishlistItems = JSON.parse(localStorage.getItem('wishlistItems')) || [];
+            
+            if (wishlistItems.length === 0) {
+                wishlistContainer.style.display = 'none';
+                emptyWishlist.style.display = 'flex';
+                wishlistMain.classList.remove('has-items');
+            } else {
+                wishlistContainer.style.display = 'block';
+                emptyWishlist.style.display = 'none';
+                wishlistMain.classList.add('has-items');
+
+                // Populate wishlist items
+                wishlistContainer.innerHTML = wishlistItems.map(item => `
+                    <div class="wishlist-item" data-product-id="${item.id}">
+                        <div class="item-image">
+                            <img src="${item.image}" alt="${item.name}">
+                        </div>
+                        <div class="item-details">
+                            <div>
+                                <h3>${item.name}</h3>
+                                <div class="brand">${item.brand}</div>
+                                <div class="price">₹${item.price}</div>
+                            </div>
+                            <div class="item-actions">
+                                <button class="add-to-cart-btn">
+                                    <i class="fas fa-shopping-cart"></i> Add to Cart
+                                </button>
+                                <button class="remove-btn">
+                                    <i class="fas fa-trash"></i> Remove
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                attachEventListeners();
+            }
+        }
+
+        function attachEventListeners() {
+            // Add to Cart buttons
+            document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const wishlistItem = this.closest('.wishlist-item');
+                    const productId = wishlistItem.dataset.productId;
+                    const item = wishlistItems.find(item => item.id === productId);
+                    
+                    if (item) {
+                        const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+                        const existingCartItem = cartItems.find(cartItem => cartItem.id === productId);
+                        
+                        if (existingCartItem) {
+                            existingCartItem.quantity += 1;
+                        } else {
+                            cartItems.push({...item, quantity: 1});
+                        }
+                        
+                        localStorage.setItem('cartItems', JSON.stringify(cartItems));
+                        updateCartCount();
+                        showNotification('Item added to cart');
+                    }
+                });
+            });
+
+            // Remove buttons
+            document.querySelectorAll('.remove-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const wishlistItem = this.closest('.wishlist-item');
+                    const productId = wishlistItem.dataset.productId;
+                    
+                    // Remove item with animation
+                    wishlistItem.style.transform = 'translateX(100%)';
+                    wishlistItem.style.opacity = '0';
+                    
+                    setTimeout(() => {
+                        // Remove from localStorage
+                        const wishlistItems = JSON.parse(localStorage.getItem('wishlistItems')) || [];
+                        const updatedWishlist = wishlistItems.filter(item => item.id !== productId);
+                        localStorage.setItem('wishlistItems', JSON.stringify(updatedWishlist));
+                        
+                        // Update display
+                        updateWishlistDisplay();
+                        showNotification('Item removed from wishlist');
+                    }, 300);
+                });
+            });
+        }
+
+        function updateCartCount() {
+            const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+            if (cartCount) {
+                cartCount.textContent = cartItems.length;
+            }
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Update cart count
+        updateCartCount();
+
+        // Initial wishlist display
+        updateWishlistDisplay();
+    });
+    </script>
+</body>
+</html> 

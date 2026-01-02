@@ -1,0 +1,337 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MediCare Pharmacy{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Header Section -->
+    <header>
+        <div class="top-bar">
+            <div class="container">
+                <div class="contact-info">
+                    <span><i class="fas fa-phone"></i> {% if contact_info %}{{ contact_info.phone_number }}{% else %}1800-123-4567{% endif %}</span>
+                    <span><i class="fas fa-envelope"></i> {% if contact_info %}{{ contact_info.email }}{% else %}support@medicare.com{% endif %}</span>
+                </div>
+                <div class="top-links">
+                    <a href="#"><i class="fas fa-map-marker-alt"></i> Store Locator</a>
+                    <a href="#"><i class="fas fa-user-md"></i> Talk to Expert</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-header">
+            <div class="container">
+                <div class="logo">
+                    <h1>MediCare</h1>
+                    <p>Your Health Partner</p>
+                </div>
+                
+                <div class="search-bar">
+                    <form  method="GET" class="search-form">
+                        <input type="text" name="q" id="searchInput" placeholder="Search for medicines, health products and more..." value="{{ request.GET.q }}">
+                        <button type="submit"><i class="fas fa-search"></i></button>
+                    </form>
+                    <div class="search-suggestions" id="searchSuggestions" style="display: none;">
+                        <div class="suggestion-results">
+                            <!-- Results will be populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="user-actions">
+                    <a href="{% url 'home' %}" class="home-btn"><i class="fas fa-home"></i></a>
+                    <a href="{% url 'wishlist' %}" class="wishlist-btn"><i class="fas fa-heart"></i> <span class="wishlist-count">0</span></a>
+                    <a href="{% url 'cart' %}" class="cart-btn"><i class="fas fa-shopping-cart"></i> <span class="cart-count">0</span></a>
+                    <a href="{% url 'account' %}" class="account-btn"><i class="fas fa-user"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <nav class="main-nav">
+            <div class="container">
+                <ul class="nav-links">
+                    {% for item in menu_items %}
+                        <li class="dropdown">
+                            <a href="#">{{ item.title }} <i class="fas fa-chevron-down"></i></a>
+                            <div class="dropdown-content">
+                                {% for section in sections %}
+                                    {% if section.menu_item == item %}
+                                        <div class="dropdown-section">
+                                            <h4>{{ section.title }}</h4>
+                                            <ul>
+                                                {% for link in links %}
+                                                    {% if link.section == section %}
+                                                        <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            </ul>
+                                        </div>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-top">
+                <div class="footer-col">
+                    <h3>Download Our Mobile App</h3>
+                    <p>Get exclusive app-only offers and manage your orders on the go</p>
+                    <div class="app-buttons">
+                        <a href="#" class="app-btn">
+                            <img src="data:image/png;base64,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" alt="Google Play">
+                        </a>
+                       
+                    </div>
+                </div>
+                
+                <div class="footer-col">
+                    <h3>Contact Us</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> {% if contact_info %}{{ contact_info.address }}{% else %}123 Health Street, Wellness City - 110001{% endif %}</p>
+                    <p><i class="fas fa-phone"></i> {% if contact_info %}{{ contact_info.phone_number }}{% else %}1800-123-4567{% endif %}</p>
+                    <p><i class="fas fa-envelope"></i> {% if contact_info %}{{ contact_info.email }}{% else %}support@medicare.com{% endif %}</p>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                
+                <div class="copyright">
+                    <p>&copy; 2025 MediCare Pharmacy. All Rights Reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Update wishlist and cart counts on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const wishlistItems = JSON.parse(localStorage.getItem('wishlistItems')) || [];
+            const cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+            
+            const wishlistCount = document.querySelector('.wishlist-count');
+            const cartCount = document.querySelector('.cart-count');
+            
+            if (wishlistCount) {
+                wishlistCount.textContent = wishlistItems.length;
+            }
+            
+            if (cartCount) {
+                cartCount.textContent = cartItems.reduce((total, item) => total + item.quantity, 0);
+            }
+        });
+
+        // Search suggestions functionality
+        const searchInput = document.querySelector('.search-bar input');
+        const searchResults = document.querySelector('.search-results');
+        let searchTimeout;
+
+        searchInput.addEventListener('input', function() {
+            clearTimeout(searchTimeout);
+            const query = this.value.trim();
+            
+            if (query.length < 2) {
+                searchResults.style.display = 'none';
+                return;
+            }
+
+            searchTimeout = setTimeout(() => {
+                fetch(`/api/search/?q=${encodeURIComponent(query)}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.suggestions.length > 0) {
+                            searchResults.innerHTML = data.suggestions.map(suggestion => `
+                                <a href="${suggestion.url}" class="search-suggestion">
+                                    <div class="suggestion-name">${suggestion.name}</div>
+                                    <div class="suggestion-brand">${suggestion.brand}</div>
+                                </a>
+                            `).join('');
+                            searchResults.style.display = 'block';
+                        } else {
+                            searchResults.style.display = 'none';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching search suggestions:', error);
+                        searchResults.style.display = 'none';
+                    });
+            }, 300);
+        });
+
+        // Close search results when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+                searchResults.style.display = 'none';
+            }
+        });
+    </script>
+
+    <style>
+        /* Search Bar Styles */
+        .search-bar {
+            position: relative;
+            flex: 1;
+            width: 5cm;
+            margin: 0 20px;
+            margin-left: 40px;
+        }
+    
+        .search-form {
+            display: flex;
+            position: relative;
+            width: 100%;
+        }
+    
+        .search-form input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+    
+        .search-form button {
+            position: absolute;
+            right: 0;
+            top: 0;
+            height: 100%;
+            padding: 0 15px;
+            background: #4a90e2;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            color: white;
+            cursor: pointer;
+        }
+    
+        .search-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            z-index: 1000;
+            margin-top: 5px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    
+        .suggestion-results {
+            padding: 10px;
+        }
+    
+        .suggestion-item {
+            display: block;
+            padding: 10px;
+            text-decoration: none;
+            color: inherit;
+            transition: background 0.3s ease;
+            border-bottom: 1px solid #eee;
+        }
+    
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+    
+        .suggestion-item:hover {
+            background: #f8f9fa;
+        }
+    
+        .result-info h4 {
+            margin: 0 0 5px 0;
+            font-size: 14px;
+            color: #333;
+        }
+    
+        .result-meta {
+            display: flex;
+            justify-content: space-between;
+            color: #666;
+            font-size: 12px;
+        }
+    
+        .result-brand {
+            font-weight: 500;
+        }
+    
+        .result-category {
+            color: #4a90e2;
+        }
+
+    /* User Actions Styles */
+    .user-actions {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .user-actions a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #f8f9fa;
+        color: #333;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .user-actions a:hover {
+        background: #e9ecef;
+        transform: translateY(-2px);
+    }
+
+    .user-actions .wishlist-btn i {
+        color: #4a90e2;
+    }
+
+    .user-actions .cart-count,
+    .user-actions .wishlist-count {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: #4a90e2;
+        color: white;
+        font-size: 10px;
+        padding: 2px 5px;
+        border-radius: 10px;
+        min-width: 16px;
+        text-align: center;
+    }
+
+    .user-actions .wishlist-btn:hover i {
+        color: #357abd;
+    }
+    </style>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html> 

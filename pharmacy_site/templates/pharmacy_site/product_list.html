@@ -1,0 +1,855 @@
+{% extends 'pharmacy_site/base.html' %}
+{% load static %}
+
+{% block title %}Products - MediCare Pharmacy{% endblock %}
+
+{% block content %}
+<div class="product-page">
+    <!-- Hero Section -->
+    <section class="product-hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Our Products</h1>
+                <p>Discover a wide range of genuine medicines and healthcare products</p>
+                
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Filters and Grid -->
+    <div class="container">
+        <div class="product-filters">
+            <div class="filter-row">
+                <div class="filter-dropdown">
+                    <button class="filter-dropdown-btn">
+                        <i class="fas fa-filter"></i> Categories
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="filter-dropdown-content">
+                        <a href="?{% if request.GET.brand %}brand={{ request.GET.brand }}{% endif %}" class="filter-option {% if not request.GET.category %}active{% endif %}">
+                            All Categories
+                        </a>
+                        {% for category in categories %}
+                            <a href="?category={{ category }}{% if request.GET.brand %}&brand={{ request.GET.brand }}{% endif %}" class="filter-option {% if request.GET.category == category %}active{% endif %}">
+                                {{ category }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="filter-dropdown">
+                    <button class="filter-dropdown-btn">
+                        <i class="fas fa-tag"></i> Brands
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="filter-dropdown-content">
+                        <a href="?{% if request.GET.category %}category={{ request.GET.category }}{% endif %}" class="filter-option {% if not request.GET.brand %}active{% endif %}">
+                            All Brands
+                        </a>
+                        {% for brand in brands %}
+                            <a href="?brand={{ brand }}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}" class="filter-option {% if request.GET.brand == brand %}active{% endif %}">
+                                {{ brand }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-grid">
+            {% for product in products %}
+            <div class="product-card" data-product-id="{{ product.id }}">
+                {% if product.get_discount_percentage > 0 %}
+                <div class="product-badge">{{ product.get_discount_percentage }}% OFF</div>
+                {% endif %}
+                <div class="wishlist-icon"><i class="far fa-heart"></i></div>
+                <div class="product-img">
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                </div>
+                <div class="product-details">
+                    <div class="brand">{{ product.brand }}</div>
+                    <h3>{{ product.name }}</h3>
+                    <div class="pack-size">{{ product.pack_size }}</div>
+                    <div class="price">
+                        <span class="current-price">₹{{ product.price }}</span>
+                        {% if product.original_price > product.price %}
+                        <span class="original-price">₹{{ product.original_price }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="product-actions">
+                        <button class="add-to-cart-btn">Add to Cart</button>
+                        <div class="quantity-controls" style="display: none;">
+                            <button class="quantity-btn minus">-</button>
+                            <span class="quantity-display">1</span>
+                            <button class="quantity-btn plus">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="no-products">
+                <p>No products found matching your criteria.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+/* Product Hero Styles */
+.product-hero {
+    background: linear-gradient(135deg, #4a90e2, #6a11cb);
+    color: white;
+    padding: 30px 0;
+    position: relative;
+    overflow: hidden;
+}
+
+.product-hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="rgba(255,255,255,0.1)"/></svg>') repeat;
+    opacity: 0.1;
+    animation: rotate 20s linear infinite;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.hero-content h1 {
+    font-size: 3.5rem;
+    margin-bottom: 20px;
+    font-weight: 700;
+    animation: fadeInUp 1s ease-out;
+}
+
+.hero-content p {
+    font-size: 1.2rem;
+    margin-bottom: 40px;
+    opacity: 0.9;
+    animation: fadeInUp 1s ease-out 0.3s;
+}
+
+.hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+    animation: fadeInUp 1s ease-out 0.6s;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    backdrop-filter: blur(5px);
+    transition: transform 0.3s ease;
+}
+
+.stat-item:hover {
+    transform: translateY(-5px);
+}
+
+.stat-item i {
+    font-size: 2rem;
+    margin-bottom: 10px;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.stat-label {
+    font-size: 1rem;
+    opacity: 0.9;
+}
+
+@keyframes rotate {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive Styles */
+@media (max-width: 768px) {
+    .hero-content h1 {
+        font-size: 2.5rem;
+    }
+    
+    .hero-content p {
+        font-size: 1rem;
+    }
+    
+    .hero-stats {
+        gap: 20px;
+    }
+    
+    .stat-item {
+        padding: 15px;
+    }
+    
+    .stat-number {
+        font-size: 1.5rem;
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+    }
+}
+
+/* Product List Styles */
+.product-filters {
+    margin: 20px 0;
+    padding: 3px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    position: relative;
+    z-index: 100;
+    margin-left: 1000px;
+}
+
+.filter-row {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.filter-dropdown {
+    position: relative;
+    display: inline-block;
+    z-index: 1001;
+    
+}
+
+.filter-dropdown-btn {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 8px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #666;
+    transition: all 0.3s ease;
+    position: relative;
+    z-index: 1002;
+    
+}
+
+.filter-dropdown-btn:hover {
+    background: #f8f9fa;
+    border-color: #4a90e2;
+    color: #4a90e2;
+}
+
+.filter-dropdown-btn i {
+    transition: transform 0.3s ease;
+}
+
+.filter-dropdown-content {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: white;
+    min-width: 200px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    border-radius: 4px;
+    z-index: 1003;
+    max-height: 300px;
+    overflow-y: auto;
+    margin-top: 5px;
+}
+
+.filter-option {
+    display: block;
+    padding: 10px 16px;
+    color: #666;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    position: relative;
+    z-index: 1004;
+}
+
+.filter-option:hover {
+    background: #f8f9fa;
+    color: #4a90e2;
+}
+
+.filter-option.active {
+    background: #4a90e2;
+    color: white;
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+    margin: 20px 0;
+}
+
+.product-card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    padding: 15px;
+    position: relative;
+    transition: transform 0.3s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.product-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: #ff4444;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.wishlist-icon {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    cursor: pointer;
+    color: #666;
+    transition: color 0.3s ease;
+}
+
+.wishlist-icon:hover {
+    color: #ff4444;
+}
+
+.product-img {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.product-img img {
+    max-width: 100%;
+    height: 200px;
+    object-fit: contain;
+}
+
+.product-details {
+    text-align: center;
+}
+
+.brand {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.product-details h3 {
+    font-size: 16px;
+    margin-bottom: 5px;
+    color: #333;
+}
+
+.pack-size {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.price {
+    margin-bottom: 15px;
+}
+
+.current-price {
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+}
+
+.original-price {
+    font-size: 14px;
+    color: #999;
+    text-decoration: line-through;
+    margin-left: 5px;
+}
+
+.product-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.add-to-cart-btn {
+    background: #4a90e2;
+    color: white;
+    border: none;
+    padding: 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.add-to-cart-btn:hover {
+    background: #357abd;
+}
+
+.quantity-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.quantity-btn {
+    background: #f8f9fa;
+    border: 1px solid #ddd;
+    width: 30px;
+    height: 30px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.quantity-btn:hover {
+    background: #e9ecef;
+}
+
+.quantity-display {
+    min-width: 30px;
+    text-align: center;
+}
+
+.notification {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #4a90e2;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.no-products {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 40px;
+    color: #666;
+}
+
+/* Search Bar Styles */
+.search-bar {
+    position: relative;
+    flex: 1;
+    width: 5cm;
+    margin: 0 20px;
+    margin-left: 40px;
+}
+
+.search-form {
+    display: flex;
+    position: relative;
+    width: 100%;
+}
+
+.search-form input {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.search-form button {
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 100%;
+    padding: 0 15px;
+    background: #4a90e2;
+    border: none;
+    border-radius: 0 4px 4px 0;
+    color: white;
+    cursor: pointer;
+}
+
+/* Search Suggestions Styles */
+.search-suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border-radius: 4px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    z-index: 1000;
+    margin-top: 5px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.suggestion-results {
+    padding: 10px;
+}
+
+.suggestion-item {
+    display: block;
+    padding: 10px;
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.3s ease;
+    border-bottom: 1px solid #eee;
+}
+
+.suggestion-item:last-child {
+    border-bottom: none;
+}
+
+.suggestion-item:hover {
+    background: #f8f9fa;
+}
+
+.result-info h4 {
+    margin: 0 0 5px 0;
+    font-size: 14px;
+    color: #333;
+}
+
+.result-meta {
+    display: flex;
+    justify-content: space-between;
+    color: #666;
+    font-size: 12px;
+}
+
+.result-brand {
+    font-weight: 500;
+}
+
+.result-category {
+    color: #4a90e2;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Dropdown functionality
+    const dropdownButtons = document.querySelectorAll('.filter-dropdown-btn');
+    
+    dropdownButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.stopPropagation(); // Prevent event from bubbling up
+            const dropdown = this.nextElementSibling;
+            const isOpen = dropdown.style.display === 'block';
+            
+            // Close all other dropdowns
+            document.querySelectorAll('.filter-dropdown-content').forEach(content => {
+                if (content !== dropdown) {
+                    content.style.display = 'none';
+                }
+            });
+            
+            // Toggle current dropdown
+            dropdown.style.display = isOpen ? 'none' : 'block';
+            
+            // Toggle chevron icon
+            const chevron = this.querySelector('.fa-chevron-down');
+            chevron.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+        });
+    });
+    
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function(event) {
+        if (!event.target.closest('.filter-dropdown')) {
+            document.querySelectorAll('.filter-dropdown-content').forEach(content => {
+                content.style.display = 'none';
+            });
+            document.querySelectorAll('.fa-chevron-down').forEach(chevron => {
+                chevron.style.transform = 'rotate(0deg)';
+            });
+        }
+    });
+
+    // Cart and Wishlist functionality
+    let cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+    let wishlistItems = JSON.parse(localStorage.getItem('wishlistItems')) || [];
+
+    // Update cart and wishlist counts
+    function updateCounts() {
+        const cartCount = document.querySelector('.cart-count');
+        const wishlistCount = document.querySelector('.wishlist-count');
+        
+        if (cartCount) {
+            cartCount.textContent = cartItems.reduce((total, item) => total + item.quantity, 0);
+        }
+        if (wishlistCount) {
+            wishlistCount.textContent = wishlistItems.length;
+        }
+    }
+
+    // Show notification
+    function showNotification(message) {
+        const notification = document.createElement('div');
+        notification.className = 'notification';
+        notification.textContent = message;
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.remove();
+        }, 3000);
+    }
+
+    // Toggle wishlist functionality
+    function toggleWishlist(productId) {
+        const productCard = document.querySelector(`.product-card[data-product-id="${productId}"]`);
+        if (!productCard) return;
+
+        const wishlistIcon = productCard.querySelector('.wishlist-icon i');
+        const isInWishlist = wishlistItems.some(item => item.id === productId);
+
+        if (isInWishlist) {
+            wishlistItems = wishlistItems.filter(item => item.id !== productId);
+            wishlistIcon.classList.remove('fas');
+            wishlistIcon.classList.add('far');
+            showNotification('Product removed from wishlist!');
+        } else {
+            const product = {
+                id: productId,
+                name: productCard.querySelector('h3').textContent,
+                brand: productCard.querySelector('.brand').textContent,
+                price: parseFloat(productCard.querySelector('.current-price').textContent.replace('₹', '')),
+                image: productCard.querySelector('.product-img img').src
+            };
+            wishlistItems.push(product);
+            wishlistIcon.classList.remove('far');
+            wishlistIcon.classList.add('fas');
+            showNotification('Product added to wishlist!');
+        }
+
+        localStorage.setItem('wishlistItems', JSON.stringify(wishlistItems));
+        updateCounts();
+    }
+
+    // Add to cart functionality
+    function addToCart(product) {
+        const existingItem = cartItems.find(item => item.id === product.id);
+        
+        if (existingItem) {
+            existingItem.quantity += 1;
+        } else {
+            cartItems.push({ ...product, quantity: 1 });
+        }
+        
+        localStorage.setItem('cartItems', JSON.stringify(cartItems));
+        updateCounts();
+        showNotification('Product added to cart!');
+        updateProductCardUI(product.id);
+    }
+
+    // Update product card UI
+    function updateProductCardUI(productId) {
+        const productCard = document.querySelector(`.product-card[data-product-id="${productId}"]`);
+        if (!productCard) return;
+
+        const addToCartBtn = productCard.querySelector('.add-to-cart-btn');
+        const quantityControls = productCard.querySelector('.quantity-controls');
+        const quantityDisplay = productCard.querySelector('.quantity-display');
+        
+        const cartItem = cartItems.find(item => item.id === productId);
+        
+        if (cartItem) {
+            addToCartBtn.style.display = 'none';
+            quantityControls.style.display = 'flex';
+            quantityDisplay.textContent = cartItem.quantity;
+        } else {
+            addToCartBtn.style.display = 'block';
+            quantityControls.style.display = 'none';
+        }
+    }
+
+    // Update quantity functionality
+    function updateQuantity(productId, change) {
+        const cartItem = cartItems.find(item => item.id === productId);
+        
+        if (cartItem) {
+            cartItem.quantity += change;
+            
+            if (cartItem.quantity <= 0) {
+                cartItems = cartItems.filter(item => item.id !== productId);
+            }
+            
+            localStorage.setItem('cartItems', JSON.stringify(cartItems));
+            updateCounts();
+            updateProductCardUI(productId);
+            showNotification(change > 0 ? 'Product added to cart!' : 'Product removed from cart!');
+        }
+    }
+
+    // Initialize counts and UI on page load
+    updateCounts();
+    
+    // Add event listeners to all "Add to Cart" buttons
+    document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const productCard = this.closest('.product-card');
+            const product = {
+                id: productCard.dataset.productId,
+                name: productCard.querySelector('h3').textContent,
+                brand: productCard.querySelector('.brand').textContent,
+                price: parseFloat(productCard.querySelector('.current-price').textContent.replace('₹', '')),
+                image: productCard.querySelector('.product-img img').src
+            };
+            addToCart(product);
+        });
+    });
+
+    // Add event listeners to quantity controls
+    document.querySelectorAll('.quantity-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const productCard = this.closest('.product-card');
+            const productId = productCard.dataset.productId;
+            const change = this.classList.contains('plus') ? 1 : -1;
+            updateQuantity(productId, change);
+        });
+    });
+
+    // Add event listeners to wishlist icons
+    document.querySelectorAll('.wishlist-icon').forEach(icon => {
+        icon.addEventListener('click', function() {
+            const productCard = this.closest('.product-card');
+            const productId = productCard.dataset.productId;
+            toggleWishlist(productId);
+        });
+    });
+
+    // Initialize product card UI for items in cart and wishlist
+    cartItems.forEach(item => {
+        updateProductCardUI(item.id);
+    });
+
+    // Initialize wishlist icons
+    wishlistItems.forEach(item => {
+        const productCard = document.querySelector(`.product-card[data-product-id="${item.id}"]`);
+        if (productCard) {
+            const wishlistIcon = productCard.querySelector('.wishlist-icon i');
+            wishlistIcon.classList.remove('far');
+            wishlistIcon.classList.add('fas');
+        }
+    });
+
+    // Search suggestions functionality
+    const searchInput = document.querySelector('.search-bar input');
+    const searchSuggestions = document.querySelector('.search-suggestions');
+    const suggestionResults = document.querySelector('.suggestion-results');
+    let searchTimeout;
+
+    // Sample product data - replace with your actual product data
+    const products = [
+        { name: 'Paracetamol 500mg', brand: 'Cipla', category: 'Pain Relief' },
+        { name: 'Dolo 650mg', brand: 'Micro Labs', category: 'Pain Relief' },
+        { name: 'Crocin Advance', brand: 'GSK', category: 'Pain Relief' },
+        { name: 'Vitamin D3', brand: 'Himalaya', category: 'Vitamins' },
+        { name: 'Vitamin C', brand: 'Abbott', category: 'Vitamins' },
+        { name: 'Cetirizine', brand: 'Dr. Reddy\'s', category: 'Allergy' },
+        { name: 'Azithromycin', brand: 'Sun Pharma', category: 'Antibiotics' },
+        { name: 'Omeprazole', brand: 'Zydus', category: 'Acidity' }
+    ];
+
+    searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        const query = this.value.trim().toLowerCase();
+        
+        if (query.length < 1) {
+            searchSuggestions.style.display = 'none';
+            return;
+        }
+
+        searchTimeout = setTimeout(() => {
+            // Filter products based on search query
+            const filteredProducts = products.filter(product => 
+                product.name.toLowerCase().includes(query) || 
+                product.brand.toLowerCase().includes(query) ||
+                product.category.toLowerCase().includes(query)
+            ).slice(0, 3); // Show only top 3 results
+
+            if (filteredProducts.length > 0) {
+                suggestionResults.innerHTML = filteredProducts.map(product => `
+                    <a href="#" class="suggestion-item" data-product="${product.name}">
+                        <div class="result-info">
+                            <h4>${product.name}</h4>
+                            <span class="result-brand">${product.brand}</span>
+                        </div>
+                    </a>
+                `).join('');
+                searchSuggestions.style.display = 'block';
+            } else {
+                searchSuggestions.style.display = 'none';
+            }
+        }, 300);
+    });
+
+    // Handle suggestion click
+    suggestionResults.addEventListener('click', function(e) {
+        if (e.target.closest('.suggestion-item')) {
+            const productName = e.target.closest('.suggestion-item').dataset.product;
+            searchInput.value = productName;
+            searchSuggestions.style.display = 'none';
+            // Optionally submit the form
+            // searchInput.form.submit();
+        }
+    });
+
+    // Close suggestions when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!searchInput.contains(e.target) && !searchSuggestions.contains(e.target)) {
+            searchSuggestions.style.display = 'none';
+        }
+    });
+});
+</script>
+{% endblock %} 

@@ -1,0 +1,594 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account - MediCare Pharmacy</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header class="account-header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>MediCare</h1>
+                    <p>Your Health Partner</p>
+                </div>
+                <div class="header-actions">
+                    <a href="{% url 'home' %}" class="home-btn">
+                        <i class="fas fa-home"></i> Home
+                    </a>
+                    <a href="{% url 'cart' %}" class="cart-btn">
+                        <i class="fas fa-shopping-cart"></i> <span class="cart-count">0</span>
+                    </a>
+                    <a href="{% url 'account' %}" class="account-btn">
+                        <i class="fas fa-user"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="account-main">
+        <div class="container">
+            {% if user.is_authenticated %}
+            <div class="account-layout">
+                <!-- Sidebar -->
+                <div class="account-sidebar">
+                    <div class="sidebar-header">
+                        <div class="profile-picture">
+                            {% if user.profile_picture %}
+                            <img src="{{ user.profile_picture.url }}" alt="Profile Picture">
+                            {% else %}
+                            <i class="fas fa-user-circle"></i>
+                            {% endif %}
+                        </div>
+                        <h3>{{ user.get_full_name }}</h3>
+                        <p>{{ user.email }}</p>
+                    </div>
+                    
+                    <nav class="sidebar-nav">
+                        <a href="#profile" class="nav-item active" data-section="profile">
+                            <i class="fas fa-user"></i> Profile
+                        </a>
+                        <a href="#orders" class="nav-item" data-section="orders">
+                            <i class="fas fa-shopping-bag"></i> Order History
+                        </a>
+                        <a href="{% url 'signout' %}" class="nav-item logout-btn">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </nav>
+                </div>
+
+                <!-- Main Content -->
+                <div class="account-content">
+                    <!-- Profile Section -->
+                    <div id="profile" class="content-section active">
+                        <div class="section-header">
+                            <h2>Profile Information</h2>
+                            <p>Update your personal information</p>
+                        </div>
+
+                        <form method="POST" enctype="multipart/form-data" class="profile-form">
+                            {% csrf_token %}
+                            {% if messages %}
+                            <div class="messages">
+                                {% for message in messages %}
+                                <div class="message {{ message.tags }}">
+                                    {{ message }}
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="first_name">First Name</label>
+                                    <input type="text" id="first_name" name="first_name" value="{{ user.first_name }}" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="last_name">Last Name</label>
+                                    <input type="text" id="last_name" name="last_name" value="{{ user.last_name }}" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="email">Email</label>
+                                    <input type="email" id="email" name="email" value="{{ user.email }}" required readonly>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="phone_number">Phone Number</label>
+                                    <input type="tel" id="phone_number" name="phone_number" value="{{ user.phone_number }}">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="date_of_birth">Date of Birth</label>
+                                    <input type="date" id="date_of_birth" name="date_of_birth" value="{{ user.date_of_birth|date:'Y-m-d' }}">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="gender">Gender</label>
+                                    <select id="gender" name="gender">
+                                        <option value="">Select Gender</option>
+                                        <option value="M" {% if user.gender == 'M' %}selected{% endif %}>Male</option>
+                                        <option value="F" {% if user.gender == 'F' %}selected{% endif %}>Female</option>
+                                        <option value="O" {% if user.gender == 'O' %}selected{% endif %}>Other</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group full-width">
+                                    <label for="address">Address</label>
+                                    <textarea id="address" name="address" rows="3">{{ user.address }}</textarea>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="city">City</label>
+                                    <input type="text" id="city" name="city" value="{{ user.city }}">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="state">State</label>
+                                    <input type="text" id="state" name="state" value="{{ user.state }}">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="pincode">Pincode</label>
+                                    <input type="text" id="pincode" name="pincode" value="{{ user.pincode }}">
+                                </div>
+
+                                <div class="form-group full-width">
+                                    <label for="profile_picture">Profile Picture</label>
+                                    <input type="file" id="profile_picture" name="profile_picture" accept="image/*">
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="save-btn">
+                                    <i class="fas fa-save"></i> Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Order History Section -->
+                    <div id="orders" class="content-section">
+                        <div class="section-header">
+                            <h2>Order History</h2>
+                            <p>View your past orders</p>
+                        </div>
+                        <div class="orders-list">
+                            <div class="empty-state">
+                                <i class="fas fa-shopping-bag"></i>
+                                <h3>No Orders Yet</h3>
+                                <p>Your order history will appear here</p>
+                                <a href="{% url 'product_list' %}" class="shop-btn">
+                                    <i class="fas fa-shopping-cart"></i> Start Shopping
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="not-logged-in">
+                <h2>Please sign in to view your profile</h2>
+                <a href="{% url 'signin' %}" class="signin-btn">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <style>
+    .account-header {
+        background: white;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        padding: 15px 0;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .logo h1 {
+        margin: 0;
+        font-size: 24px;
+        color: #4a90e2;
+    }
+
+    .logo p {
+        margin: 0;
+        font-size: 14px;
+        color: #666;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+    }
+
+    .home-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        background: #4a90e2;
+        color: white;
+        border-radius: 4px;
+        text-decoration: none;
+        transition: background 0.3s ease;
+    }
+
+    .home-btn:hover {
+        background: #357abd;
+    }
+
+    .cart-btn, .account-btn {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        background: #f8f9fa;
+        border-radius: 50%;
+        color: #333;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .cart-btn:hover, .account-btn:hover {
+        background: #e9ecef;
+        transform: translateY(-2px);
+    }
+
+    .cart-count {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: #ff4444;
+        color: white;
+        font-size: 12px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .account-main {
+        padding: 40px 0;
+        background: #f8f9fa;
+        min-height: calc(100vh - 70px);
+    }
+
+    .account-layout {
+        display: flex;
+        gap: 30px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .account-sidebar {
+        width: 300px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        padding: 20px;
+        height: fit-content;
+    }
+
+    .sidebar-header {
+        text-align: center;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #eee;
+        margin-bottom: 20px;
+    }
+
+    .sidebar-header .profile-picture {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 15px;
+        border-radius: 50%;
+        overflow: hidden;
+        background: #f8f9fa;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .sidebar-header .profile-picture img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .sidebar-header .profile-picture i {
+        font-size: 40px;
+        color: #666;
+    }
+
+    .sidebar-header h3 {
+        margin: 0 0 5px;
+        font-size: 18px;
+        color: #333;
+    }
+
+    .sidebar-header p {
+        margin: 0;
+        font-size: 14px;
+        color: #666;
+    }
+
+    .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px;
+        color: #666;
+        text-decoration: none;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .nav-item:hover {
+        background: #f8f9fa;
+        color: #4a90e2;
+    }
+
+    .nav-item.active {
+        background: #4a90e2;
+        color: white;
+    }
+
+    .nav-item i {
+        width: 20px;
+        text-align: center;
+    }
+
+    .nav-item.logout-btn {
+        margin-top: auto;
+        color: #ff4444;
+    }
+
+    .nav-item.logout-btn:hover {
+        background: #ffebee;
+        color: #ff4444;
+    }
+
+    .account-content {
+        flex: 1;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        padding: 30px;
+    }
+
+    .content-section {
+        display: none;
+    }
+
+    .content-section.active {
+        display: block;
+    }
+
+    .section-header {
+        margin-bottom: 30px;
+    }
+
+    .section-header h2 {
+        margin: 0 0 10px;
+        font-size: 24px;
+        color: #333;
+    }
+
+    .section-header p {
+        margin: 0;
+        color: #666;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #333;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        border-color: #4a90e2;
+        box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        outline: none;
+    }
+
+    .form-actions {
+        margin-top: 30px;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .save-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 24px;
+        background: #4a90e2;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .save-btn:hover {
+        background: #357abd;
+        transform: translateY(-2px);
+    }
+
+    .orders-list {
+        min-height: 400px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+    }
+
+    .empty-state i {
+        font-size: 48px;
+        color: #ddd;
+        margin-bottom: 20px;
+    }
+
+    .empty-state h3 {
+        margin: 0 0 10px;
+        color: #333;
+    }
+
+    .empty-state p {
+        margin: 0 0 20px;
+        color: #666;
+    }
+
+    .shop-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 24px;
+        background: #4a90e2;
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .shop-btn:hover {
+        background: #357abd;
+        transform: translateY(-2px);
+    }
+
+    .not-logged-in {
+        text-align: center;
+        padding: 40px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+
+    .not-logged-in h2 {
+        margin: 0 0 20px;
+        color: #333;
+    }
+
+    .signin-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 24px;
+        background: #4a90e2;
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .signin-btn:hover {
+        background: #357abd;
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 768px) {
+        .account-layout {
+            flex-direction: column;
+        }
+
+        .account-sidebar {
+            width: 100%;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    </style>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Handle sidebar navigation
+        const navItems = document.querySelectorAll('.nav-item:not(.logout-btn)');
+        const sections = document.querySelectorAll('.content-section');
+
+        navItems.forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Remove active class from all items
+                navItems.forEach(navItem => navItem.classList.remove('active'));
+                sections.forEach(section => section.classList.remove('active'));
+                
+                // Add active class to clicked item
+                this.classList.add('active');
+                
+                // Show corresponding section
+                const sectionId = this.getAttribute('data-section');
+                document.getElementById(sectionId).classList.add('active');
+            });
+        });
+
+        // Update cart count
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
+            document.querySelector('.cart-count').textContent = cartCount;
+        }
+
+        updateCartCount();
+    });
+    </script>
+</body>
+</html> 

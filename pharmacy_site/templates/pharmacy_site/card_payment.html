@@ -1,0 +1,145 @@
+{% extends 'pharmacy_site/base.html' %}
+{% load static %}
+
+{% block title %}Card Payment{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card-payment-form {
+        max-width: 500px;
+        margin: 0 auto;
+    }
+    .card-element {
+        padding: 12px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        background-color: white;
+    }
+    .card-info {
+        border: 1px solid #e9ecef;
+        border-radius: 4px;
+        padding: 15px;
+        background: #f8f9fa;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Credit/Debit Card Payment</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info" role="alert">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="alert-heading">Order #{{ transaction.order.order_number }}</h5>
+                                <p class="mb-0">Transaction ID: {{ transaction.transaction_id }}</p>
+                            </div>
+                            <div>
+                                <h5>Amount: ₹{{ transaction.amount }}</h5>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-payment-form">
+                        <form method="post" id="payment-form">
+                            {% csrf_token %}
+                            
+                            <div class="mb-3">
+                                <label for="card_holder" class="form-label">Card Holder Name</label>
+                                <input type="text" class="form-control" id="card_holder" name="card_holder" placeholder="Name on card" required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="card_number" class="form-label">Card Number</label>
+                                <input type="text" class="form-control" id="card_number" name="card_number" placeholder="1234 5678 9012 3456" maxlength="19" required>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="expiry_date" class="form-label">Expiry Date</label>
+                                    <input type="text" class="form-control" id="expiry_date" name="expiry_date" placeholder="MM/YY" maxlength="5" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="cvv" class="form-label">CVV</label>
+                                    <input type="password" class="form-control" id="cvv" name="cvv" placeholder="123" maxlength="4" required>
+                                </div>
+                            </div>
+                            
+                            <div class="card-info mb-4">
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="fas fa-lock text-success me-2"></i>
+                                    <strong>Secure Payment</strong>
+                                </div>
+                                <p class="text-muted small mb-0">Your payment information is encrypted and secure. We do not store your card details.</p>
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg">Pay ₹{{ transaction.amount }}</button>
+                                <a href="{% url 'select_payment_method' %}" class="btn btn-outline-secondary">Choose Another Payment Method</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Format card number with spaces
+        document.getElementById('card_number').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+            let formattedValue = '';
+            
+            for(let i = 0; i < value.length; i++) {
+                if(i > 0 && i % 4 === 0) {
+                    formattedValue += ' ';
+                }
+                formattedValue += value[i];
+            }
+            
+            e.target.value = formattedValue;
+        });
+        
+        // Format expiry date
+        document.getElementById('expiry_date').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+            
+            if (value.length > 2) {
+                value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            }
+            
+            e.target.value = value;
+        });
+        
+        // Form submission
+        document.getElementById('payment-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Simulate payment processing
+            const button = this.querySelector('button[type="submit"]');
+            button.disabled = true;
+            button.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...';
+            
+            // Simulate API call (replace with actual payment gateway API)
+            setTimeout(function() {
+                // For demo purposes, always succeed
+                window.location.href = '{% url "payment_success" %}';
+                
+                // In a real implementation, you would check for success/failure from the gateway
+                // if (response.status === 'success') {
+                //     window.location.href = '{% url "payment_success" %}';
+                // } else {
+                //     window.location.href = '{% url "payment_failure" %}';
+                // }
+            }, 2000);
+        });
+    });
+</script>
+{% endblock %}
